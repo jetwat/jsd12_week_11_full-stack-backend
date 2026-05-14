@@ -1,0 +1,26 @@
+### GET
+GET http://localhost:3002/api/products
+
+### POST in Class
+POST http://localhost:3002/api/products
+Content-Type: application/json
+
+{
+    "username": "s", 
+    "email": "s@s.com",
+    "password": "24444666666"
+}
+
+### Update a user
+PUT  http://localhost:3002/api/products/1
+Content-Type: application/json
+
+{
+    "username": "Neetibut",
+    "email": "neeti@example.com",
+    "password": "244466666"
+}
+
+### mineeeeeeeeeeeeeeeeeeee
+### POST
+POST http://localhost:3002/api/products/addUser
