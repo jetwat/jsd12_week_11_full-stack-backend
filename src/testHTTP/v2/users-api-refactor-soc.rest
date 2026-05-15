@@ -12,7 +12,7 @@ Content-Type: application/json
 }
 
 ### Update a user
-PUT  http://localhost:3002/api/v2/users/1
+PUT  http://localhost:3002/api/v2/users/6a06cf407ecb5c561a5a368f
 Content-Type: application/json
 
 {
@@ -20,7 +20,18 @@ Content-Type: application/json
     "email": "neeti@example.com",
     "password": "244466666"
 }
+#### Delete a user
+DELETE http://localhost:3002/api/v2/users/6a06cf407ecb5c561a5a368f
 
-### mineeeeeeeeeeeeeeeeeeee
-### POST
-POST http://localhost:3002/api/v2/users/addUser
+
+### Patch a user
+PATCH http://localhost:3002/api/v2/users/6a06cf407ecb5c561a5a368f
+Content-Type: application/json
+
+{
+    "username": "Neetibut",
+    "email": "neeti2@example.com",
+    "password": "12345678"
+}
+
+

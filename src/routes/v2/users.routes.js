@@ -4,6 +4,7 @@ import { User } from "../../modules/users/user.model.js";
 
 export const router = Router();
 
+// ช่วยซ่อน password
 const userResponse = (doc) => {
     const user = doc.toObject();
     delete user.password;
@@ -39,29 +40,51 @@ router.post("/", (async (req, res) => {
 }));
 
 router.put("/:id", (async (req, res) => {
-    const user = fakeUsers.find(u => u.id === req.params.id);
-
-    if (!user) {
-        return res.status(404).json({ error: "User not found!" });
-    }
-
     const { username, email, password } = req.body;
-
     if (!username || !email || !password) {
-        return res
-            .status(400)
-            .json({ error: "username, email, and password are required!" });
+        return res.status(400).json({ success: false, error: "username, email, and password are required" });
     }
-
-    user.username = username;
-    user.email = email;
-    user.password = password;
-
-    res.status(200).json(user);
-
+    try {
+        const userFound = await User.findById(req.params.id);
+        if (!userFound) {
+            return res.status(404).json({ success: false, error: "User not found!" });
+        }
+        userFound.username = username;
+        userFound.email = email;
+        userFound.password = password;
+        await userFound.save();
+        return res.status(200).json({ success: true, data: userResponse(userFound) });
+    } catch (err) {
+        return res.status(400).json({ success: false, error: err });
+    }
 }));
 
 
-// router.delete();
-// router.put();
-// router.patch();
+router.delete("/:id", (async (req, res) => {
+    try {
+        const userFound = await User.findByIdAndDelete(req.params.id);
+        if (!userFound) {
+            return res.status(404).json({ success: false, error: "User not found!" });
+        }
+        return res.status(200).json({ success: true, data: userResponse(userFound) });
+    } catch (err) {
+        return res.status(400).json({ success: false, error: err });
+    }
+}));
+
+router.patch("/:id", (async (req, res) => {
+    try {
+        const userFound = await User.findById(req.params.id);
+        if (!userFound) {
+            return res.status(404).json({ success: false, error: "User not found!" });
+        }
+        const { username, email, password } = req.body;
+        if (username) userFound.username = username;
+        if (email) userFound.email = email;
+        if (password) userFound.password = password;
+        await userFound.save();
+        return res.status(200).json({ success: true, data: userResponse(userFound) });
+    } catch (err) {
+        return res.status(400).json({ success: false, error: err });
+    }
+}));
