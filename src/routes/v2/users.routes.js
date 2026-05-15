@@ -36,21 +36,6 @@ router.post("/", (async (req, res) => {
         return res.status(400).json({ success: false, error: err });
     }
 
-    // // simple incremental string id based on current mock data
-
-    // // const nextId = String(fakeUsers.reduce((acc, i)=>{return acc+Number(i.id)},0));
-
-    // const nextId = String(fakeUsers.reduce((max, u) => Math.max(Number(u.id), 0) || 0) + 1);
-
-    // // const nextId = String(fakeUsers.reduce((acc, i) => (acc += 1), 1));
-
-    // console.log(nextId);
-
-    // const newUser = { id: nextId, username, email };
-
-    // fakeUsers.push(newUser);
-
-    // return res.status(200).json(newUser);
 }));
 
 router.put("/:id", (async (req, res) => {
@@ -76,20 +61,6 @@ router.put("/:id", (async (req, res) => {
 
 }));
 
-
-// ======================= mine
-router.post("/addUser", (async (req, res) => {
-    console.log(typeof res.status);
-    fakeUsers.push(
-        {
-            "id": "5",
-            "username": "s",
-            "email": "s@example.com",
-            "password": "244466666"
-        }
-    );
-    res.json(fakeUsers);
-}));
 
 // router.delete();
 // router.put();
