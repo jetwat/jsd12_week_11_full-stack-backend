@@ -1,39 +1,59 @@
 import { Router } from "express";
-import { fakeUsers } from "../../fakeData/fakeUsers.js";
+import { fakeNotes } from "../../fakeData/fakeNotes.js";
+import { User } from "../../modules/users/user.model.js";
 
 export const router = Router();
 
+const userResponse = (doc) => {
+    const user = doc.toObject();
+    delete user.password;
+    return user;
+}
 
-
-router.get("/", ((req, res) => {
-    res.json(fakeUsers);
+router.get("/", (async (req, res) => {
+    try {
+        const users = await User.find();
+        return res.status(200).json({ success: true, data: users });
+    } catch (err) {
+        return res.status(400).jsosn({ success: false, error: err });
+    }
 }));
 
-router.post("/", ((req, res) => {
-    const { username, email } = req.body || {};
+router.post("/", (async (req, res) => {
+    const { username, email, password, role } = req.body || {};
 
-    if (!username || !email) {
-        return res.status(400).json({ error: "username and email are required" });
+    if (!username || !email || !password) {
+        const err = new Error("username, email, and password are required");
+        err.name = "ValidationError";
+        err.status = 400;
+        return res.status(400).json({ success: false, error: err });
     }
 
-    // simple incremental string id based on current mock data
+    try {
+        const doc = await User.create({ username, email, password, role });
+        return res.status(201).json({ success: true, data: userResponse(doc) });
+    } catch (err) {
+        return res.status(400).json({ success: false, error: err });
+    }
 
-    // const nextId = String(fakeUsers.reduce((acc, i)=>{return acc+Number(i.id)},0));
+    // // simple incremental string id based on current mock data
 
-    const nextId = String(fakeUsers.reduce((max, u) => Math.max(Number(u.id), 0) || 0) + 1);
+    // // const nextId = String(fakeUsers.reduce((acc, i)=>{return acc+Number(i.id)},0));
 
-    // const nextId = String(fakeUsers.reduce((acc, i) => (acc += 1), 1));
+    // const nextId = String(fakeUsers.reduce((max, u) => Math.max(Number(u.id), 0) || 0) + 1);
 
-    console.log(nextId);
+    // // const nextId = String(fakeUsers.reduce((acc, i) => (acc += 1), 1));
 
-    const newUser = { id: nextId, username, email };
+    // console.log(nextId);
 
-    fakeUsers.push(newUser);
+    // const newUser = { id: nextId, username, email };
 
-    return res.status(200).json(newUser);
+    // fakeUsers.push(newUser);
+
+    // return res.status(200).json(newUser);
 }));
 
-router.put("/:id", ((req, res) => {
+router.put("/:id", (async (req, res) => {
     const user = fakeUsers.find(u => u.id === req.params.id);
 
     if (!user) {
@@ -58,7 +78,7 @@ router.put("/:id", ((req, res) => {
 
 
 // ======================= mine
-router.post("/addUser", ((req, res) => {
+router.post("/addUser", (async (req, res) => {
     console.log(typeof res.status);
     fakeUsers.push(
         {

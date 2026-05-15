@@ -3,6 +3,7 @@ import cors from "cors";
 
 import { fakeUsers } from "./fakeData/fakeUsers.js";
 import { router as apiRoutes } from "./routes/index.js";
+import { connectDB } from "./config/mongodb.js";
 
 // ===========================
 const app = express();
@@ -54,6 +55,8 @@ app.use("/api", apiRoutes);
 // ============================
 
 const PORT = 3002;
+
+await connectDB();
 
 app.listen(PORT, (() => {
     console.log(`localhost:${PORT}`);
