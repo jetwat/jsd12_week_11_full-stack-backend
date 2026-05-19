@@ -1,90 +1,16 @@
 import { Router } from "express";
 import { fakeNotes } from "../../fakeData/fakeNotes.js";
 import { User } from "../../modules/users/user.model.js";
+import { getUser, createUser, updateUser, deleteUser, patchUser } from "../../modules/users/users.controller.js";
 
 export const router = Router();
 
-// ช่วยซ่อน password
-const userResponse = (doc) => {
-    const user = doc.toObject();
-    delete user.password;
-    return user;
-}
+router.get("/", getUser);
 
-router.get("/", (async (req, res) => {
-    try {
-        const users = await User.find();
-        return res.status(200).json({ success: true, data: users });
-    } catch (err) {
-        return res.status(400).jsosn({ success: false, error: err });
-    }
-}));
+router.post("/", createUser);
 
-router.post("/", (async (req, res) => {
-    const { username, email, password, role } = req.body || {};
+router.put("/:id", updateUser);
 
-    if (!username || !email || !password) {
-        const err = new Error("username, email, and password are required");
-        err.name = "ValidationError";
-        err.status = 400;
-        return res.status(400).json({ success: false, error: err });
-    }
+router.delete("/:id", deleteUser);
 
-    try {
-        const doc = await User.create({ username, email, password, role });
-        return res.status(201).json({ success: true, data: userResponse(doc) });
-    } catch (err) {
-        return res.status(400).json({ success: false, error: err });
-    }
-
-}));
-
-router.put("/:id", (async (req, res) => {
-    const { username, email, password } = req.body;
-    if (!username || !email || !password) {
-        return res.status(400).json({ success: false, error: "username, email, and password are required" });
-    }
-    try {
-        const userFound = await User.findById(req.params.id);
-        if (!userFound) {
-            return res.status(404).json({ success: false, error: "User not found!" });
-        }
-        userFound.username = username;
-        userFound.email = email;
-        userFound.password = password;
-        await userFound.save();
-        return res.status(200).json({ success: true, data: userResponse(userFound) });
-    } catch (err) {
-        return res.status(400).json({ success: false, error: err });
-    }
-}));
-
-
-router.delete("/:id", (async (req, res) => {
-    try {
-        const userFound = await User.findByIdAndDelete(req.params.id);
-        if (!userFound) {
-            return res.status(404).json({ success: false, error: "User not found!" });
-        }
-        return res.status(200).json({ success: true, data: userResponse(userFound) });
-    } catch (err) {
-        return res.status(400).json({ success: false, error: err });
-    }
-}));
-
-router.patch("/:id", (async (req, res) => {
-    try {
-        const userFound = await User.findById(req.params.id);
-        if (!userFound) {
-            return res.status(404).json({ success: false, error: "User not found!" });
-        }
-        const { username, email, password } = req.body;
-        if (username) userFound.username = username;
-        if (email) userFound.email = email;
-        if (password) userFound.password = password;
-        await userFound.save();
-        return res.status(200).json({ success: true, data: userResponse(userFound) });
-    } catch (err) {
-        return res.status(400).json({ success: false, error: err });
-    }
-}));
+router.patch("/:id", patchUser);
