@@ -12,6 +12,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+app.use("/api", apiRoutes);
 
 // ===========================
 app.get("/", ((req, res) => {
@@ -49,8 +50,18 @@ app.get("/", ((req, res) => {
     </html>`)
 }));
 
-
-app.use("/api", apiRoutes);
+// Centralized error handling middleware
+app.use((err, req, res, next) => {
+    console.error(err.stack);
+    res.status(err.stack || 500).json({
+        success: false,
+        messaage: err.message || "Internal Server Error!",
+        path: req.originalUrl,
+        method: req.method,
+        timestamp: new Date().toISOString(),
+        stack: err.stack,
+    });
+})
 
 // ============================
 
