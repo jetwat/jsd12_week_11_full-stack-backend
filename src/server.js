@@ -4,6 +4,8 @@ import cors from "cors";
 import { fakeUsers } from "./fakeData/fakeUsers.js";
 import { router as apiRoutes } from "./routes/index.js";
 import { connectDB } from "./config/mongodb.js";
+import { connect } from "mongoose";
+import { connectSupabase } from "./config/supabase.js";
 
 // ===========================
 const app = express();
@@ -68,6 +70,7 @@ app.use((err, req, res, next) => {
 const PORT = 3002;
 
 await connectDB();
+await connectSupabase();
 
 app.listen(PORT, (() => {
     console.log(`localhost:${PORT}`);
