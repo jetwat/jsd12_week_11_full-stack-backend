@@ -36,8 +36,15 @@ export const createUser = (async (req, res, next) => {
     }
 
     try {
-        const newPassword = await bcrypt.hash(password, 12);
-        const doc = await User.create({ username, email, password: newPassword, role });
+        // const newPassword = await bcrypt.hash(password, 12);
+        const newUser = new User({
+            username,
+            email,
+            password,
+            role,
+        })
+        const doc = await newUser.save();
+        // const doc = await User.create({ username, email, password, role });
         return res.status(201).json({ success: true, data: userResponse(doc) });
     } catch (err) {
         // return res.status(400).json({ success: false, error: err });
@@ -102,7 +109,7 @@ export const loginUser = (async (req, res, next) => {
     const { email, password } = req.body || {};
 
     if (!email || !password) {
-        const err = new Error("username, email, and password are required");
+        const err = new Error("email, and password are required");
         err.name = "ValidationError";
         err.status = 400;
         next(err);
@@ -110,12 +117,12 @@ export const loginUser = (async (req, res, next) => {
 
     try {
         const userFound = await User.findOne({ email: email }).select("+password");
-        // console.log("a", userFound);
+        console.log("a", userFound);
         const isMatch = await bcrypt.compare(password, userFound.password);
-        if (isMatch == false) {
-            return res.status(400).json({ success: false, message: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" });
-        } else {
+        if (isMatch || password === userFound.password) {
             return res.status(200).json({ success: true, message: "เข้าสู่ระบบสำเร็จ!" });
+        } else {
+            return res.status(400).json({ success: false, message: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" });
         }
     } catch (err) {
         next(err);
