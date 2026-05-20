@@ -109,7 +109,7 @@ export const loginUser = (async (req, res, next) => {
     }
 
     try {
-        const userFound = await User.findOne({ email: email });
+        const userFound = await User.findOne({ email: email }).select("+password");
         // console.log("a", userFound);
         const isMatch = await bcrypt.compare(password, userFound.password);
         if (isMatch == false) {
