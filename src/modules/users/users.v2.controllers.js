@@ -1,4 +1,5 @@
 import { User } from "./user.model.js";
+import bcrypt from "bcrypt";
 
 // ช่วยซ่อน password
 const userResponse = (doc) => {
@@ -17,7 +18,6 @@ export const getUsers = (async (req, res, next) => {
     }
 });
 
-
 export const createUser = (async (req, res, next) => {
     const { username, email, password, role } = req.body || {};
 
@@ -29,8 +29,15 @@ export const createUser = (async (req, res, next) => {
         next(err);
     }
 
+    if (await User.findOne({ email: email })) {
+        const err = new Error("อีเมลนี้ถูกใช้งานแล้ว (อันนี้ตรวจจาก findOne ไม่ใช่ model)");
+        err.status = 400;
+        next(err);
+    }
+
     try {
-        const doc = await User.create({ username, email, password, role });
+        const newPassword = await bcrypt.hash(password, 12);
+        const doc = await User.create({ username, email, password: newPassword, role });
         return res.status(201).json({ success: true, data: userResponse(doc) });
     } catch (err) {
         // return res.status(400).json({ success: false, error: err });
@@ -59,7 +66,6 @@ export const updateUser = (async (req, res, next) => {
         next(err);
     }
 })
-
 
 export const deleteUser = (async (req, res, next) => {
     try {
@@ -90,4 +96,29 @@ export const patchUser = (async (req, res, next) => {
         // return res.status(400).json({ success: false, error: err });
         next(err);
     }
+})
+
+export const loginUser = (async (req, res, next) => {
+    const { email, password } = req.body || {};
+
+    if (!email || !password) {
+        const err = new Error("username, email, and password are required");
+        err.name = "ValidationError";
+        err.status = 400;
+        next(err);
+    }
+
+    try {
+        const userFound = await User.findOne({ email: email });
+        // console.log("a", userFound);
+        const isMatch = await bcrypt.compare(password, userFound.password);
+        if (isMatch == false) {
+            return res.status(400).json({ success: false, message: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" });
+        } else {
+            return res.status(200).json({ success: true, message: "เข้าสู่ระบบสำเร็จ!" });
+        }
+    } catch (err) {
+        next(err);
+    }
+
 })

@@ -7,7 +7,7 @@ Content-Type: application/json
 
 {
     "username": "s", 
-    "email": "s@s.com",
+    "email": "sss@s.com",
     "password": "24444666666"
 }
 
@@ -34,4 +34,11 @@ Content-Type: application/json
     "password": "12345678"
 }
 
+### POST login
+POST http://localhost:3002/api/v2/users/login
+Content-Type: application/json
 
+{
+    "email": "sss@s.com",
+    "password": "24444666666"
+}
