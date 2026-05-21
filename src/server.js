@@ -56,8 +56,8 @@ app.get("/", ((req, res) => {
 
 // Centralized error handling middleware
 app.use((err, req, res, next) => {
-    console.error(err.stack);
-    res.status(err.stack || 500).json({
+    console.error("chong-err", err.stack);
+    res.status(err.status || 500).json({
         success: false,
         messaage: err.message || "Internal Server Error!",
         path: req.originalUrl,
