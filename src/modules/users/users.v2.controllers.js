@@ -110,25 +110,24 @@ export const patchUser = (async (req, res, next) => {
 export const loginUser = (async (req, res, next) => {
     const { email, password } = req.body || {};
 
-    // if (!email || !password) {
-    //     const err = new Error("email, and password are required");
-    //     err.name = "ValidationError";
-    //     err.status = 400;
-    //     next(err);
-    // }
+    if (!email || !password) {
+        const err = new Error("email, and password are required");
+        console.log("err=", err);
+        err.name = "ValidationError";
+        err.status = 400;
+        next(err);
+    }
 
     try {
         const userFound = await User.findOne({ email: email }).select("+password");
-        console.log("a", userFound);
-        if (!userFound) next();
+        console.log("a-20", userFound);
+        if (!userFound) next(new Error("User not found"));
         const isMatch = await bcrypt.compare(password, userFound.password);
-        if (isMatch /*|| password === userFound.password*/) {
-            return res.status(200).json({ success: true, message: "เข้าสู่ระบบสำเร็จ!" });
-        } else {
-            return res.status(400).json({ success: false, message: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" });
-        }
-
-        const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: "1h" /* 1 hours expiration*/ });
+        if (!isMatch) {
+            res.status(400).json({ success: false, message: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" });
+        } 
+        const token = await jwt.sign({ userId: userFound._id }, process.env.JWT_SECRET, { expiresIn: "1h" /* 1 hours expiration*/ });
+        console.log("b-20", token);
         const isProd = process.env.NODE_ENV === "production";
 
         res.cookie("accessToken", token, {
@@ -161,8 +160,8 @@ export const loginUser = (async (req, res, next) => {
 export const checkUser = (async (req, res, next) => {
     try {
         const userId = req.user._id;
-        const user = await User.findById(userId);
-        if (!user) return res.status(401).json({ success: false, message: "User not found!" });
+        const userFound = await User.findById(userId);
+        if (!userFound) return res.status(401).json({ success: false, message: "User not found!" });
         return res.status(200).json(
             {
                 success: true,
@@ -182,7 +181,7 @@ export const checkUser = (async (req, res, next) => {
 
 export const logoutUser = (async (req, res, next) => {
     const isProd = process.env.NODE_ENV === "production";
-    res.clearCookie("accessToken", token, {
+    res.clearCookie("accessToken", {
         httpOnly: true,
         secure: isProd, // only send over HTTPS in production
         sameSite: isProd ? "none" : "lax",
@@ -190,6 +189,6 @@ export const logoutUser = (async (req, res, next) => {
     });
     return res.status(200).json({
         success: true,
-        message: "Logout successfully!",
+        message: "Logout successful!",
     });
 })

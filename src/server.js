@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 
 import { fakeUsers } from "./fakeData/fakeUsers.js";
 import { router as apiRoutes } from "./routes/index.js";
@@ -10,9 +11,10 @@ import { connectSupabase } from "./config/supabase.js";
 // ===========================
 const app = express();
 
-// ===========================
+// ========= ติดตั้ง ===========
 app.use(cors());
 app.use(express.json());
+app.use(cookieParser());
 
 app.use("/api", apiRoutes);
 
