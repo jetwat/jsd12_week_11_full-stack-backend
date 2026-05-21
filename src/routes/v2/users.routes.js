@@ -1,8 +1,10 @@
 import { Router } from "express";
+
 import { fakeUsers } from "../../fakeData/fakeUsers.js";
 import { User } from "../../modules/users/user.model.js";
 import { supabase } from "../../config/supabase.js";
-import { getUsers, createUser, updateUser, deleteUser, patchUser, loginUser } from "../../modules/users/users.v2.controllers.js";
+import { getUsers, createUser, updateUser, deleteUser, patchUser, loginUser, checkUser, logoutUser } from "../../modules/users/users.v2.controllers.js";
+import { authUser } from "../../middlewares/auth.js";
 
 export const router = Router();
 
@@ -19,6 +21,10 @@ router.delete("/:id", deleteUser);
 router.patch("/:id", patchUser);
 
 router.post("/login", loginUser);
+
+router.get("/auth/me", authUser, checkUser);
+
+router.post("/auth/logout", logoutUser);
 
 // Supabase / PostpreSQL routes (/api/v2/users/pg)
 // Password is excluded from SELECT
